@@ -1,0 +1,4 @@
+-- order_db initial bootstrap migration (SRS v1.3: Order & POS Service)
+-- Owned entities (Week 4-6 - T10/T11/T13/T14/T28):
+-- CARTS, CART_ITEMS, CART_ITEM_OPTIONS, TABLES, ORDERS, ORDER_ITEMS, ORDER_ITEM_OPTIONS, ORDER_STATUS_HISTORY, INVOICES
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";

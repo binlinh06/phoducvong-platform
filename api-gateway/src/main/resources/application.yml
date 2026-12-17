@@ -1,0 +1,81 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:phoducvong_redis_pass}
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5500}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        # 1. Auth & User Service (MVP)
+        - id: auth-user-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/addresses/**,/api/v1/stores/**
+
+        # 2. Catalog / Menu Service (MVP)
+        - id: catalog-menu-service
+          uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/catalog/**
+
+        # 3. Order & POS Service (MVP)
+        - id: order-pos-service
+          uri: ${ORDER_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/orders/**,/api/v1/carts/**,/api/v1/tables/**,/api/v1/invoices/**
+
+        # 4. Payment & Voucher Service (MVP)
+        - id: payment-voucher-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/payments/**,/api/v1/vouchers/**
+
+        # 5. Kitchen & Store Ops Service (Full profile - Week 11-12)
+        - id: kitchen-ops-service
+          uri: ${KITCHEN_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/kitchen/**,/api/v1/shifts/**,/api/v1/attendances/**,/api/v1/inventory/**
+
+        # 6. Review, Config & Analytics Service (Full profile - Week 10-12)
+        - id: analytics-review-service
+          uri: ${ANALYTICS_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/analytics/**,/api/v1/reviews/**,/api/v1/configs/**
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:PhoBoDucVong105PhoVongSecretKey2026ChangeInProd!!}
+    access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true

@@ -1,0 +1,12 @@
+rootProject.name = 'phoducvong-platform'
+
+include(
+    'common-lib',
+    'api-gateway',
+    'services:auth-user-service',
+    'services:catalog-menu-service',
+    'services:order-pos-service',
+    'services:payment-voucher-service',
+    'services:kitchen-ops-service',
+    'services:analytics-review-service'
+)
